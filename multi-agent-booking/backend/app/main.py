@@ -69,6 +69,8 @@ async def chat(request: ChatRequest):
             needs_input=result.get("needs_input", False),
         )
     except Exception as e:
+        import traceback
+        traceback.print_exc()
         error_msg = "I'm experiencing some technical difficulties. Please try again."
         add_message(session_id, "assistant", error_msg)
         return ChatResponse(
