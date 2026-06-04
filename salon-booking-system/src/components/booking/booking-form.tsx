@@ -9,7 +9,7 @@ import Calendar from "@/components/ui/calendar";
 import TimeSlots from "@/components/ui/time-slots";
 import StaffSelector from "@/components/ui/staff-selector";
 
-const STEPS = ["Service", "Staff", "Date & Time", "Your Info", "Confirm"];
+const STEPS = ["Service", "Stylist", "Date & Time", "Details", "Confirm"];
 
 export default function BookingForm() {
   const [step, setStep] = useState(0);
@@ -56,7 +56,6 @@ export default function BookingForm() {
     setLoading(true);
 
     try {
-      // Create or get customer
       const custRes = await fetch("/api/customers", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -100,12 +99,16 @@ export default function BookingForm() {
 
   if (bookingSuccess) {
     return (
-      <div className="text-center py-12">
-        <div className="text-6xl mb-4">🎉</div>
-        <h3 className="text-2xl font-bold text-green-600 mb-2">
+      <div className="text-center py-12 animate-scale-in">
+        <div className="w-20 h-20 mx-auto mb-6 bg-green-50 rounded-full flex items-center justify-center">
+          <svg className="w-10 h-10 text-green-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+          </svg>
+        </div>
+        <h3 className="text-2xl font-bold text-surface-900 mb-2">
           Booking Confirmed!
         </h3>
-        <p className="text-gray-600 mb-6">
+        <p className="text-surface-500 mb-8 max-w-sm mx-auto">
           Your appointment has been successfully booked. We&apos;ll see you soon!
         </p>
         <button
@@ -129,37 +132,49 @@ export default function BookingForm() {
   }
 
   const allSlots: TimeSlot[] = availability.flatMap((a) => a.slots);
-
   const selectedStaffMember = staff.find((s) => s.id === selectedStaffId) || null;
 
   return (
     <div>
       {/* Step Indicator */}
-      <div className="flex items-center justify-center mb-8">
+      <div className="flex items-center justify-between mb-8 px-2">
         {STEPS.map((s, i) => (
-          <div key={s} className="flex items-center">
-            <div
-              className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-medium ${
-                i <= step
-                  ? "bg-primary-600 text-white"
-                  : "bg-gray-200 text-gray-500"
-              }`}
-            >
-              {i + 1}
+          <div key={s} className="flex items-center flex-1 last:flex-none">
+            <div className="flex flex-col items-center">
+              <div
+                className={`w-9 h-9 rounded-full flex items-center justify-center text-sm font-semibold transition-all duration-300 ${
+                  i < step
+                    ? "bg-primary-600 text-white shadow-sm"
+                    : i === step
+                    ? "bg-primary-600 text-white shadow-glow ring-4 ring-primary-100"
+                    : "bg-surface-100 text-surface-400"
+                }`}
+              >
+                {i < step ? (
+                  <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7" />
+                  </svg>
+                ) : (
+                  i + 1
+                )}
+              </div>
+              <span className={`text-xs mt-1.5 font-medium hidden sm:block ${
+                i <= step ? "text-primary-600" : "text-surface-400"
+              }`}>
+                {s}
+              </span>
             </div>
             {i < STEPS.length - 1 && (
-              <div
-                className={`w-12 h-0.5 ${
-                  i < step ? "bg-primary-600" : "bg-gray-200"
-                }`}
-              />
+              <div className={`flex-1 h-0.5 mx-2 rounded-full transition-colors duration-300 ${
+                i < step ? "bg-primary-600" : "bg-surface-200"
+              }`} />
             )}
           </div>
         ))}
       </div>
 
       {/* Step Content */}
-      <div className="min-h-[400px]">
+      <div className="min-h-[350px] animate-fade-in">
         {step === 0 && (
           <ServiceSelection
             services={services}
@@ -173,7 +188,7 @@ export default function BookingForm() {
 
         {step === 1 && (
           <div>
-            <h3 className="text-lg font-semibold mb-4">Choose a Stylist</h3>
+            <h3 className="text-lg font-semibold text-surface-900 mb-4">Choose Your Stylist</h3>
             <StaffSelector
               staff={staff}
               selectedStaffId={selectedStaffId}
@@ -186,9 +201,9 @@ export default function BookingForm() {
         )}
 
         {step === 2 && (
-          <div className="grid md:grid-cols-2 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div>
-              <h3 className="text-lg font-semibold mb-4">Select a Date</h3>
+              <h3 className="text-lg font-semibold text-surface-900 mb-4">Pick a Date</h3>
               <Calendar
                 selectedDate={selectedDate}
                 onDateSelect={(date) => {
@@ -198,7 +213,7 @@ export default function BookingForm() {
               />
             </div>
             <div>
-              <h3 className="text-lg font-semibold mb-4">Available Times</h3>
+              <h3 className="text-lg font-semibold text-surface-900 mb-4">Available Times</h3>
               {selectedDate ? (
                 <TimeSlots
                   slots={allSlots}
@@ -209,7 +224,12 @@ export default function BookingForm() {
                   }}
                 />
               ) : (
-                <p className="text-gray-500">Please select a date first</p>
+                <div className="flex flex-col items-center justify-center py-12 text-surface-400">
+                  <svg className="w-12 h-12 mb-3 text-surface-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                  </svg>
+                  <span className="text-sm">Select a date to see times</span>
+                </div>
               )}
             </div>
           </div>
@@ -217,42 +237,36 @@ export default function BookingForm() {
 
         {step === 3 && (
           <div className="max-w-md mx-auto">
-            <h3 className="text-lg font-semibold mb-4">Your Information</h3>
+            <h3 className="text-lg font-semibold text-surface-900 mb-5">Your Information</h3>
             <div className="space-y-4">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Full Name *
-                </label>
+                <label className="label">Full Name *</label>
                 <input
                   type="text"
                   value={customerName}
                   onChange={(e) => setCustomerName(e.target.value)}
                   className="input"
-                  placeholder="Enter your name"
+                  placeholder="John Doe"
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Phone Number *
-                </label>
+                <label className="label">Phone Number *</label>
                 <input
                   type="tel"
                   value={customerPhone}
                   onChange={(e) => setCustomerPhone(e.target.value)}
                   className="input"
-                  placeholder="Enter your phone number"
+                  placeholder="+1 (555) 123-4567"
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Email (optional)
-                </label>
+                <label className="label">Email (optional)</label>
                 <input
                   type="email"
                   value={customerEmail}
                   onChange={(e) => setCustomerEmail(e.target.value)}
                   className="input"
-                  placeholder="Enter your email"
+                  placeholder="john@example.com"
                 />
               </div>
               <button
@@ -262,7 +276,7 @@ export default function BookingForm() {
                   }
                 }}
                 disabled={!customerName || !customerPhone}
-                className="w-full btn-primary disabled:opacity-50 disabled:cursor-not-allowed"
+                className="w-full btn-primary py-3 mt-2 disabled:opacity-40 disabled:cursor-not-allowed disabled:shadow-none"
               >
                 Review Booking
               </button>
@@ -273,10 +287,14 @@ export default function BookingForm() {
 
       {/* Navigation */}
       {step > 0 && (
-        <div className="mt-6 flex justify-between">
-          <button onClick={() => setStep(step - 1)} className="btn-secondary">
+        <div className="mt-8 pt-5 border-t border-surface-100 flex justify-between items-center">
+          <button onClick={() => setStep(step - 1)} className="btn-ghost">
+            <svg className="w-4 h-4 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
+            </svg>
             Back
           </button>
+          <span className="text-xs text-surface-400">Step {step + 1} of {STEPS.length}</span>
         </div>
       )}
 

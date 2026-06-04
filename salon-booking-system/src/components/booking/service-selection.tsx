@@ -18,10 +18,10 @@ export default function ServiceSelection({
 
   return (
     <div className="space-y-6">
-      <h3 className="text-lg font-semibold">Select a Service</h3>
+      <h3 className="text-lg font-semibold text-surface-900">Select a Service</h3>
       {categories.map((category) => (
         <div key={category}>
-          <h4 className="text-sm font-medium text-gray-500 uppercase tracking-wider mb-2">
+          <h4 className="text-xs font-semibold text-surface-400 uppercase tracking-wider mb-3">
             {category}
           </h4>
           <div className="space-y-2">
