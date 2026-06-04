@@ -5,7 +5,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from .schemas.api import ChatRequest, ChatResponse, VoiceRequest, VoiceResponse
 from .graph import get_compiled_graph
 from .state import GraphState
-from .utils.memory import get_or_create_session, get_history, add_message
+from .utils.memory import get_or_create_session, get_history, add_message, get_booking_state, set_booking_state
 from .utils.voice import speech_to_text, text_to_speech
 
 app = FastAPI(
@@ -43,11 +43,14 @@ async def chat(request: ChatRequest):
 
     history = get_history(session_id)
 
+    # Restore accumulated booking details from previous turns
+    persisted_booking = get_booking_state(session_id)
+
     initial_state: GraphState = {
         "messages": history,
         "intent": "",
         "entities": {},
-        "booking_details": {},
+        "booking_details": persisted_booking,
         "customer_info": {},
         "available_slots": [],
         "current_node": "",
@@ -61,6 +64,9 @@ async def chat(request: ChatRequest):
         result = await graph.ainvoke(initial_state)
         response_text = result.get("response", "I'm sorry, something went wrong.")
         add_message(session_id, "assistant", response_text)
+
+        # Persist booking details for next turn
+        set_booking_state(session_id, result.get("booking_details", {}))
 
         return ChatResponse(
             response=response_text,

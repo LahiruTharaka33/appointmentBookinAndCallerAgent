@@ -1,7 +1,22 @@
+import re
 from ..state import GraphState
 from ..utils.llm import get_llm
 from ..utils.api_client import api_client
 from ..tools.booking_tools import reschedule_appointment
+
+
+def _extract_phone(text: str) -> str | None:
+    """Try to extract a phone number from text."""
+    patterns = [
+        r"\b(\d{3}[-.\s]?\d{3}[-.\s]?\d{4})\b",
+        r"\b(\d{3}[-.\s]?\d{4})\b",
+        r"\b(\+?\d{10,15})\b",
+    ]
+    for pattern in patterns:
+        match = re.search(pattern, text)
+        if match:
+            return match.group(1)
+    return None
 
 
 async def rescheduling_node(state: GraphState) -> GraphState:
@@ -12,6 +27,15 @@ async def rescheduling_node(state: GraphState) -> GraphState:
     booking_details = state.get("booking_details", {})
 
     customer_phone = booking_details.get("customer_phone", "")
+
+    # Try to extract phone from conversation if not in booking_details
+    if not customer_phone:
+        for msg in reversed(messages):
+            phone = _extract_phone(msg["content"])
+            if phone:
+                customer_phone = phone
+                booking_details["customer_phone"] = phone
+                break
 
     if not customer_phone:
         state["response"] = (
@@ -47,6 +71,20 @@ async def rescheduling_node(state: GraphState) -> GraphState:
         appointment_id = booking_details.get("appointment_id")
         new_date = booking_details.get("new_date")
         new_time = booking_details.get("new_time")
+
+        # Try to find appointment ID mentioned in conversation
+        if not appointment_id:
+            for msg in reversed(messages):
+                for apt in appointments:
+                    if apt["id"] in msg["content"]:
+                        appointment_id = apt["id"]
+                        break
+                if appointment_id:
+                    break
+
+        # Auto-select if only one appointment
+        if not appointment_id and len(appointments) == 1:
+            appointment_id = appointments[0]["id"]
 
         if not appointment_id:
             apt_list = "\n".join(
