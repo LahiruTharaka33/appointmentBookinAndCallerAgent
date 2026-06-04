@@ -42,13 +42,13 @@ def route_after_slot_filling(state: GraphState) -> str:
     """After slot filling, check if we're ready to proceed."""
     if state.get("current_node") == "slot_filling_complete":
         return "availability"
-    return "response"
+    return "response_gen"
 
 
 def route_after_availability(state: GraphState) -> str:
     """After checking availability, proceed to execution or ask user."""
     if state.get("needs_input"):
-        return "response"
+        return "response_gen"
     return "booking_execution"
 
 
@@ -66,7 +66,7 @@ def build_graph() -> StateGraph:
     workflow.add_node("cancellation", cancellation_node)
     workflow.add_node("rescheduling", rescheduling_node)
     workflow.add_node("unknown", unknown_node)
-    workflow.add_node("response", response_generator_node)
+    workflow.add_node("response_gen", response_generator_node)
 
     # Set entry point
     workflow.set_entry_point("router")
@@ -99,7 +99,7 @@ def build_graph() -> StateGraph:
         route_after_slot_filling,
         {
             "availability": "availability",
-            "response": "response",
+            "response_gen": "response_gen",
         },
     )
 
@@ -107,18 +107,18 @@ def build_graph() -> StateGraph:
         "availability",
         route_after_availability,
         {
-            "response": "response",
+            "response_gen": "response_gen",
             "booking_execution": "booking_execution",
         },
     )
 
     # Terminal edges
-    workflow.add_edge("booking_execution", "response")
-    workflow.add_edge("cancellation", "response")
-    workflow.add_edge("rescheduling", "response")
-    workflow.add_edge("qa", "response")
-    workflow.add_edge("unknown", "response")
-    workflow.add_edge("response", END)
+    workflow.add_edge("booking_execution", "response_gen")
+    workflow.add_edge("cancellation", "response_gen")
+    workflow.add_edge("rescheduling", "response_gen")
+    workflow.add_edge("qa", "response_gen")
+    workflow.add_edge("unknown", "response_gen")
+    workflow.add_edge("response_gen", END)
 
     return workflow
 
