@@ -29,12 +29,10 @@ async def chat_with_agent(message: str, history: list, session_id: str | None = 
 def create_interface():
     """Create the Gradio chat interface."""
 
-    session_state = gr.State(value=None)
-
     with gr.Blocks(
         title="Salon Booking Assistant",
-        theme=gr.themes.Soft(primary_hue="purple"),
     ) as demo:
+        session_state = gr.State(value=None)
         gr.Markdown(
             """
             # 💇 Salon Booking Assistant
@@ -52,7 +50,6 @@ def create_interface():
         chatbot = gr.Chatbot(
             label="Chat",
             height=500,
-            type="messages",
         )
 
         with gr.Row():
